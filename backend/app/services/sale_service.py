@@ -10,7 +10,6 @@ from app.models import Sale, SaleItem, Product, StockMovement
 from app.schemas import SaleCreate, SaleUpdate, SaleItemCreate
 from app.services.product_service import ProductService
 from app.services.setting_service import SettingService
-from app.websocket_manager import broadcast_event
 
 
 class SaleService:
@@ -134,18 +133,6 @@ class SaleService:
 
         await self.db.commit()
         await self.db.refresh(sale)
-
-        # Broadcast sale created event via WebSocket
-        await broadcast_event("sale_created", {
-            "sale_id": sale.id,
-            "store_id": sale.store_id,
-            "bill_no": sale.bill_no,
-            "customer_name": sale.customer_name,
-            "total": float(sale.total),
-            "payment_method": sale.payment_method,
-            "status": sale.status,
-            "created_at": sale.created_at.isoformat() if sale.created_at else None,
-        })
 
         # Load items
         result = await self.db.execute(

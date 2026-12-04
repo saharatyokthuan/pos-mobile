@@ -6,7 +6,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.models import Product, SaleItem, StockMovement
 from app.schemas import ProductCreate, ProductUpdate, ProductResponse
-from app.websocket_manager import broadcast_event
 
 
 class ProductService:
@@ -23,17 +22,6 @@ class ProductService:
         self.db.add(product)
         await self.db.commit()
         await self.db.refresh(product)
-
-        # Broadcast product created event via WebSocket
-        await broadcast_event("product_created", {
-            "product_id": product.id,
-            "store_id": product.store_id,
-            "code": product.code,
-            "name": product.name,
-            "price": float(product.price),
-            "stock": product.stock,
-            "category": product.category,
-        })
 
         return product
 
@@ -210,18 +198,6 @@ class ProductService:
 
         await self.db.commit()
         await self.db.refresh(product)
-
-        # Broadcast stock updated event via WebSocket
-        await broadcast_event("stock_updated", {
-            "product_id": product.id,
-            "store_id": product.store_id,
-            "product_code": product.code,
-            "product_name": product.name,
-            "old_stock": old_stock,
-            "new_stock": product.stock,
-            "movement_type": movement_type,
-            "quantity": abs(quantity),
-        })
 
         return product
 
