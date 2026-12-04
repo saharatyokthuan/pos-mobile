@@ -1,4 +1,4 @@
-"""Tests for Auth (register/login/refresh) + WebSocket routes."""
+"""Tests for Auth (register/login/refresh)."""
 import pytest
 from httpx import AsyncClient
 
@@ -111,26 +111,3 @@ class TestAuthFlow:
         """AUTH_ENABLED=false → เรียก API ได้โดยไม่ต้องมี token."""
         resp = await client.get("/api/v1/products")
         assert resp.status_code == 200
-
-
-class TestWebSocketRoute:
-    """WebSocket /api/v1/ws"""
-
-    @pytest.mark.asyncio
-    async def test_ws_route_registered(self):
-        """route /api/v1/ws มีอยู่ใน app."""
-        from app.main import app
-        paths = [r.path for r in app.routes if hasattr(r, "path")]
-        assert "/api/v1/ws" in paths
-
-    @pytest.mark.asyncio
-    async def test_ws_manager_broadcast_no_connections(self):
-        """manager.broadcast ไม่ error เมื่อไม่มี connection."""
-        from app.websocket import manager
-        await manager.broadcast({"type": "test"})
-
-    @pytest.mark.asyncio
-    async def test_notify_data_change(self):
-        """notify_data_change ไม่ error."""
-        from app.websocket import notify_data_change
-        await notify_data_change("products", "create", {"id": 1})

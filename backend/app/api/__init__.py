@@ -1,12 +1,11 @@
 """API routes package."""
 
-from app.api import auth, products, sales, purchases, debts, expenses, stock_movements, hold_bills, settings, sync, ws, stores
+from app.api import auth, products, sales, purchases, debts, expenses, stock_movements, hold_bills, settings, sync, stores
 from fastapi import APIRouter
 
 api_router = APIRouter(prefix="/api/v1")
 
 api_router.include_router(auth.router)
-api_router.include_router(ws.router)
 api_router.include_router(products.router)
 api_router.include_router(sales.router)
 api_router.include_router(purchases.router)
